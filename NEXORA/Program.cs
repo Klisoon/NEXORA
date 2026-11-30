@@ -1,6 +1,7 @@
 ﻿using NEXORA.Data.Services;
+using NEXORA.Modules;
 
-bool TEST_MODE = true;
+bool TEST_MODE = false;
 
 if (TEST_MODE)
 {
@@ -8,76 +9,81 @@ if (TEST_MODE)
     return;
 }
 
+bool alrChkd = false;
 
-
-//check services avalible
-static string getPath(string path1, string path2, string path3)
+if (!alrChkd)
 {
-    string resultPath = Path.Combine(path1, path2, path3);
-    return resultPath;
-}
+    //check services avalible
+    static string getPath(string path1, string path2, string path3)
+    {
+        string resultPath = Path.Combine(path1, path2, path3);
+        return resultPath;
+    }
 
-List<string> services = new List<string>
+    List<string> services = new List<string>
 {
     "CreateServer",
     "LoadFiles",
     "ParseJSON"
 };
 
-foreach (string service in services)
-{
-    string path = getPath("Data", "Services", service + ".cs");
-    Console.Write($"\nChecking service {service} ... ");
-
-
-    if (File.Exists(path))
+    foreach (string service in services)
     {
-        Console.WriteLine("Done");
-        Console.Write($"Testing service {service} ... ");
+        string path = getPath("Data", "Services", service + ".cs");
+        Console.Write($"\nChecking service {service} ... ");
 
-        string serviceTestName = "NEXORA.Data.Services." + service;
-        Type? serviceType = Type.GetType(serviceTestName);
 
-        if (serviceType == null)
-        {
-            Console.WriteLine($"Service class {service} not found.");
-            return;
-        }
-
-        object? serviceTest = Activator.CreateInstance(serviceType);
-        var testMethod = serviceType.GetMethod("test");
-
-        if (testMethod == null)
-        {
-            Console.WriteLine($"Test method not found. Service {service} empty or not respond. Try to restart or reinstall the program and try again.");
-            return;
-        }
-
-        object? result = testMethod.Invoke(serviceTest, null);
-
-        if (result is true)
+        if (File.Exists(path))
         {
             Console.WriteLine("Done");
+            Console.Write($"Testing service {service} ... ");
+
+            string serviceTestName = "NEXORA.Data.Services." + service;
+            Type? serviceType = Type.GetType(serviceTestName);
+
+            if (serviceType == null)
+            {
+                Console.WriteLine($"Service class {service} not found.");
+                return;
+            }
+
+            object? serviceTest = Activator.CreateInstance(serviceType);
+            var testMethod = serviceType.GetMethod("test");
+
+            if (testMethod == null)
+            {
+                Console.WriteLine($"Test method not found. Service {service} empty or not respond. Try to restart or reinstall the program and try again.");
+                return;
+            }
+
+            object? result = testMethod.Invoke(serviceTest, null);
+
+            if (result is true)
+            {
+                Console.WriteLine("Done");
+            }
+            else
+            {
+                Console.WriteLine($"Service {service} do not respond. Try to restart the program and try again.");
+                return;
+            }
         }
         else
         {
-            Console.WriteLine($"Service {service} do not respond. Try to restart the program and try again.");
+            Console.WriteLine("Error");
+            Console.WriteLine($"Fatal error: {service} is missing. Reinstall the program and try again.");
             return;
         }
-    }
-    else
-    {
-        Console.WriteLine("Error");
-        Console.WriteLine($"Fatal error: {service} is missing. Reinstall the program and try again.");
-        return;
+
     }
 
+    //ending checking cycle and clear console
+    Console.WriteLine("\nPress any key...");
+    Console.ReadKey();
+    Console.Clear();
+
+    alrChkd = true;
 }
-
-//ending checking cycle and clear console
-Console.WriteLine("\nPress any key...");
-Console.ReadKey();
-Console.Clear();
 
 //load and display logo
 static void displayLogo()
@@ -162,6 +168,9 @@ switch (currentOption)
         Console.Clear();
         displayLogo();
         Console.WriteLine("Heading to dashboard...");
+
+        dashboardModule.MainDashboard();
+
         break;
 };
 

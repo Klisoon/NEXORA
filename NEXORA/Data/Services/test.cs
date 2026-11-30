@@ -9,7 +9,7 @@ namespace NEXORA.Data.Services
     {
         public static void MainTest()
         {
-            NoxoraLib.
+            
         }
     }
 }

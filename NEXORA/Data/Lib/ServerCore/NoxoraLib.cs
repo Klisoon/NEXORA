@@ -67,6 +67,10 @@ namespace NEXORA.Data.Lib.ServerCore
                 File.ReadAllText(searchPath))!;
 
             jsonFile.Add(name, value);
+
+            string updatedJson = JsonSerializer.Serialize(jsonFile, new JsonSerializerOptions { WriteIndented = true });
+
+            File.WriteAllText(searchPath, updatedJson);
         }
 
         public static void deleteOptionKey(string keyName, string path)
@@ -84,6 +88,78 @@ namespace NEXORA.Data.Lib.ServerCore
 
             jsonFile.Remove(keyName);
             File.WriteAllText(searchPath, JsonSerializer.Serialize(jsonFile, new JsonSerializerOptions { WriteIndented = true }));
+        }
+
+        public static bool getWantedInput(string input, string[] wantedInput, out string output)
+        {
+            foreach (string inpt in wantedInput)
+            {
+                if (inpt == input)
+                {
+                    output = input;
+                    return true;
+                }
+            }
+            output = null;
+            return false;
+        }
+
+        public static int getNumberFromInput (int rangeMin, int rangeMax, bool endless)
+        {
+            if (rangeMin > rangeMax)
+            {
+                throw new ArgumentException("Minimal range cant be bigger than maximal range. getWantedInput exception");
+            }
+
+            string beforeConv;
+            int convInput;
+
+            if (endless)
+            {
+                while (true)
+                {
+                    beforeConv = getInputPrivate(endless);
+
+                    if (int.TryParse(beforeConv, out convInput) && convInput >= rangeMin && convInput <= rangeMax)
+                    {
+                        return convInput;
+                    }
+                }
+            }
+            beforeConv = getInputPrivate(endless);
+
+            if (int.TryParse(beforeConv, out convInput) && convInput >= rangeMin && convInput <= rangeMax)
+            {
+                return convInput;
+            }
+
+            throw new ArgumentOutOfRangeException($"Input must be an integer between {rangeMin} and {rangeMax}.");
+        }
+
+        private static string getInputPrivate(bool endless)
+        {
+            string input;
+            if (endless)
+            {
+                while (true)
+                {
+                    input = Console.ReadLine();
+                    if (!string.IsNullOrWhiteSpace(input))
+                    {
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                input = Console.ReadLine();
+
+                if (string.IsNullOrWhiteSpace(input))
+                {
+                    throw new ArgumentException("Input is empty, null or whitespace. getInput exception");
+                }
+            }
+            return input;
         }
     }
 }
